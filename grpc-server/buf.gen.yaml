@@ -1,0 +1,13 @@
+# Buf configuration for generating TypeScript types for gRPC server
+version: v2
+managed:
+  enabled: true
+plugins:
+  - local: protoc-gen-es
+    out: grpc-server/src/gen
+    opt:
+      - target=ts
+  - local: protoc-gen-connect-es
+    out: grpc-server/src/gen
+    opt:
+      - target=ts

@@ -1,0 +1,32 @@
+# Dependencies
+node_modules
+package-lock.json
+
+# Build output
+dist
+build
+.next
+out
+
+# Generated files
+*.gen.ts
+src/grpc/proto/*.ts
+
+# Misc
+.DS_Store
+.env
+.env.local
+.env.production.local
+.env.development.local
+.env.test.local
+
+# IDE
+.vscode
+.idea
+
+# Coverage
+coverage
+
+# Other
+*.log
+

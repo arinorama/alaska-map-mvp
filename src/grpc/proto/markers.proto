@@ -1,0 +1,54 @@
+syntax = "proto3";
+
+package alaska.invasive.v1;
+
+import "google/protobuf/empty.proto";
+
+// Marker service for managing invasive species sightings
+service MarkerService {
+  // Fetch all markers within geographic bounds
+  rpc GetMarkersInBounds(BoundsRequest) returns (MarkerList);
+  
+  // Subscribe to real-time marker updates via server streaming
+  rpc StreamMarkerUpdates(google.protobuf.Empty) returns (stream Marker);
+  
+  // Add a new marker (requires authentication)
+  rpc AddMarker(Marker) returns (Marker);
+  
+  // Update an existing marker (requires authentication)
+  rpc UpdateMarker(Marker) returns (Marker);
+  
+  // Delete a marker (requires authentication, owner only)
+  rpc DeleteMarker(DeleteRequest) returns (google.protobuf.Empty);
+}
+
+// Geographic bounds for viewport-based queries
+message BoundsRequest {
+  double sw_lat = 1;
+  double sw_lng = 2;
+  double ne_lat = 3;
+  double ne_lng = 4;
+}
+
+// Individual invasive species marker
+message Marker {
+  string id = 1;
+  double lat = 2;
+  double lng = 3;
+  string species = 4;
+  string created_by = 5;
+  int64 created_at = 6; // Unix timestamp
+  string notes = 7;
+  string photo_url = 8;
+}
+
+// List of markers (for batch responses)
+message MarkerList {
+  repeated Marker markers = 1;
+}
+
+// Delete request with marker ID
+message DeleteRequest {
+  string id = 1;
+}
+

@@ -1,0 +1,26 @@
+{
+  "name": "alaska-grpc-server",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "gRPC server for Alaska invasive species tracking",
+  "scripts": {
+    "dev": "tsx watch src/server.ts",
+    "build": "tsc",
+    "start": "node dist/server.js",
+    "generate": "cd .. && buf generate --template grpc-server/buf.gen.yaml --path src/grpc/proto",
+    "seed": "tsx scripts/seedData.ts"
+  },
+  "dependencies": {
+    "@connectrpc/connect": "^1.4.0",
+    "@connectrpc/connect-node": "^1.4.0",
+    "@bufbuild/protobuf": "^1.10.0"
+  },
+  "devDependencies": {
+    "@bufbuild/buf": "^1.44.0",
+    "@bufbuild/protoc-gen-es": "^1.10.0",
+    "@connectrpc/protoc-gen-connect-es": "^1.4.0",
+    "@types/node": "^20.14.0",
+    "tsx": "^4.15.6",
+    "typescript": "^5.5.2"
+  }
+}
