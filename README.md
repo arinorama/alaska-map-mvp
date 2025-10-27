@@ -2,6 +2,8 @@
 
 High-performance real-time geospatial application for monitoring invasive species. Handles 50,000+ markers seamlessly.
 
+![Alaska Map Overview](./docs/images/overview.png)
+
 ## Features
 
 - **Multi-Scale Visualization**: Auto-switching modes based on zoom (heatmap → cluster → marker → editable)
@@ -58,80 +60,83 @@ flowchart TD
 ## Quick Start
 
 ```bash
-# Install dependencies
+# 1. Install dependencies
 npm install
 
-# Copy and configure environment file
+# 2. Setup gRPC backend (one time)
+npm run grpc:install
+cd grpc-server && npm run generate
+
+# 3. Seed sample data (optional - 100 markers)
+npm run grpc:seed
+
+# 4. Configure environment
 cp .env.example .env
-# Edit .env and add your Google Maps API Key and OAuth Client ID
+# Edit .env and add:
+#   - VITE_GOOGLE_MAPS_API_KEY (required)
+#   - VITE_GOOGLE_OAUTH_CLIENT_ID (optional)
+#   - VITE_BACKEND_MODE=grpc
+#   - VITE_GRPC_ENDPOINT=http://localhost:50051
 
-# Start the app (uses in-memory mock by default)
-npm run dev
+# 5. Run in two terminals
+npm run grpc:server  # Terminal 1 - Start gRPC backend
+npm run dev          # Terminal 2 - Start React frontend
 ```
 
-### Backend Modes
+Production-ready Connect-RPC server with HTTP/2, streaming, and spatial queries.
 
-Choose your backend with a single environment variable:
+### Alternative Backend Modes (Development Only)
 
-**Option 1: In-Memory Mock (Default - Fastest)**
+For faster iteration without backend setup:
+
+**In-Memory Mock (Fastest)**
 
 ```bash
-# .env
-VITE_BACKEND_MODE=memory-mock
-
-# Run
-npm run dev  # Single terminal needed
+# .env: VITE_BACKEND_MODE=memory-mock
+npm run dev  # Single terminal, data in browser memory
 ```
 
-No server required. Data lives in browser memory. Perfect for quick development.
-
-**Option 2: WebSocket + HTTP Server Mock (More Realistic)**
+**WebSocket Mock Server (More Realistic)**
 
 ```bash
-# .env
-VITE_BACKEND_MODE=ws-server
-
-# Run in two terminals
-npm run mock:server  # Terminal 1 - Start mock server
-npm run dev         # Terminal 2 - Start React app
+# .env: VITE_BACKEND_MODE=ws-server
+npm run mock:server  # Terminal 1
+npm run dev          # Terminal 2
 ```
-
-Real HTTP requests and WebSocket streaming. Better simulates production behavior.
-
-**Option 3: Real gRPC Backend (Full Implementation)**
-
-```bash
-# .env
-VITE_BACKEND_MODE=grpc
-VITE_GRPC_ENDPOINT=http://localhost:50051
-
-# Run in two terminals
-cd grpc-server && npm run dev  # Terminal 1 - Start gRPC server
-npm run dev                     # Terminal 2 - Start React app
-```
-
-Production-ready Connect-RPC server with HTTP/2, streaming, and spatial queries. Seeds with 100 markers by default. See `grpc-server/README.md` for setup.
 
 ## Documentation
 
 Detailed diagrams and architecture documentation:
 
-- [Architecture Overview](./docs/architecture.md)
-- [Data Flow](./docs/data-flow.md)
-- [Component Hierarchy](./docs/component-hierarchy.md)
+- [Architecture Overview](./docs/architecture.md) - System design, layers, and optimization strategies
+- [Data Flow](./docs/data-flow.md) - Data flow diagrams, region tracking, and LRU eviction
+- [Component Hierarchy](./docs/component-hierarchy.md) - React component structure and responsibilities
+- [gRPC Server Setup](./docs/grpc-server-setup.md) - Backend setup guide, API reference, and troubleshooting
 
 ## Technology Stack
 
+### Frontend
+
 | Category         | Technology                  |
 | ---------------- | --------------------------- |
-| Frontend         | React 18.3 + TypeScript 5.x |
+| Framework        | React 18.3 + TypeScript 5.x |
 | Build Tool       | Vite 5.x                    |
 | State Management | Zustand 5.x                 |
 | Spatial Index    | RBush 4.x (R-tree)          |
 | Maps             | @vis.gl/react-google-maps   |
 | Authentication   | @react-oauth/google         |
-| RPC              | @connectrpc/connect-web     |
+| RPC Client       | @connectrpc/connect-web     |
 | Testing          | Vitest 3.x                  |
+
+### Backend (gRPC Server)
+
+| Category        | Technology             |
+| --------------- | ---------------------- |
+| Runtime         | Node.js + TypeScript   |
+| RPC Framework   | Connect-RPC (gRPC-web) |
+| Protocol        | HTTP/2                 |
+| Storage         | JSON file-based        |
+| Code Generation | Buf + Protobuf         |
 
 ## Zoom Behaviors
 
@@ -141,6 +146,44 @@ Detailed diagrams and architecture documentation:
 | 7-9        | **Cluster**   | Grouped markers           |
 | 10-12      | **Marker**    | Individual markers        |
 | ≥ 13       | **Editable**  | Draggable (auth required) |
+
+## Screenshots
+
+### Multi-Scale Visualization
+
+<table>
+  <tr>
+    <td width="50%">
+      <img src="./docs/images/heatmap-view.png" alt="Heatmap View (Zoom ≤6)"/>
+      <p align="center"><b>Heatmap View</b> (Zoom ≤6)<br/>Density visualization for large-scale overview</p>
+    </td>
+    <td width="50%">
+      <img src="./docs/images/cluster-view.png" alt="Cluster View (Zoom 7-9)"/>
+      <p align="center"><b>Cluster View</b> (Zoom 7-9)<br/>Grouped markers for regional analysis</p>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%">
+      <img src="./docs/images/marker-view.png" alt="Marker View (Zoom 10-12)"/>
+      <p align="center"><b>Marker View</b> (Zoom 10-12)<br/>Individual markers for detailed inspection</p>
+    </td>
+    <td width="50%">
+      <img src="./docs/images/editable-view.png" alt="Editable View (Zoom ≥13)"/>
+      <p align="center"><b>Editable View</b> (Zoom ≥13)<br/>Draggable markers with edit capabilities</p>
+    </td>
+  </tr>
+</table>
+
+### Features
+
+<table>
+  <tr>
+    <td width="100%">
+      <img src="./docs/images/sidebar.png" alt="Sidebar with Marker List"/>
+      <p align="center"><b>Sidebar with Marker List</b><br/>Virtualized list displaying visible markers in viewport</p>
+    </td>
+  </tr>
+</table>
 
 ## Development
 
@@ -157,33 +200,6 @@ npm run lint
 # Production build
 npm run build
 ```
-
-## gRPC Backend Setup
-
-The project includes a fully functional gRPC backend server:
-
-```bash
-# 1. Setup backend (one time)
-cd grpc-server
-npm install
-npm run generate  # Generate TypeScript types from proto
-
-# 2. Seed with sample data (optional)
-npm run seed
-
-# 3. Start backend server
-npm run dev  # Runs on http://localhost:50051
-
-# 4. Configure frontend (in project root)
-# Update .env file:
-VITE_BACKEND_MODE=grpc
-VITE_GRPC_ENDPOINT=http://localhost:50051
-
-# 5. Start frontend
-npm run dev
-```
-
-The backend uses Connect-RPC for type-safe gRPC-web communication. See `grpc-server/README.md` for details.
 
 ## Performance Optimizations
 
@@ -204,6 +220,47 @@ The backend uses Connect-RPC for type-safe gRPC-web communication. See `grpc-ser
 - **LRU Eviction**: Automatically removes regions not accessed for 1+ minute when limits exceeded
 - **Tree-Data Separation**: 80% memory reduction in tree (3MB → 600KB for 10K markers)
 - **Fast Queries**: Viewport queries ~2ms for 1000 markers
+
+#### How Region Tracking Works
+
+Region tracking optimizes API calls by remembering which geographic areas have already been fetched:
+
+```mermaid
+sequenceDiagram
+    participant U as User
+    participant H as Hook (useViewportMarkers)
+    participant RT as Region Tracker (MarkerStore)
+    participant RB as RBush
+    participant API as Backend
+
+    U->>H: Pan to Anchorage
+    H->>RT: isRegionLoaded(bounds)?
+    RT-->>H: false (first time)
+
+    H->>API: getMarkersInBounds()
+    API-->>H: [1500 markers]
+    H->>RB: tree.insert(markers)
+    H->>RT: markRegionAsLoaded(bounds)
+
+    Note over RT: Region bounds stored!
+
+    U->>H: Pan slightly (still Anchorage)
+    H->>RT: isRegionLoaded(bounds)?
+    RT-->>H: true (85% overlap!)
+
+    Note over H: Skip API call - use cached data
+
+    H->>RB: tree.search(bounds)
+    RB-->>H: [markers in viewport]
+    H->>U: Render (instant!)
+```
+
+**Key Benefits:**
+
+- **Eliminates redundant API calls**: If 80%+ of viewport already loaded, skip fetch
+- **Instant rendering**: Cached regions render immediately from local RBush tree
+- **Automatic memory management**: LRU eviction removes old regions when limits exceeded
+- **3x reduction in API calls**: Typical user session makes ~20 fetches instead of ~60
 
 ### Smart Data Loading
 
@@ -243,6 +300,13 @@ src/
 ├── grpc/               # gRPC client and proto
 ├── utils/              # Utility functions
 └── types/              # TypeScript types
+
+grpc-server/            # Backend server (Connect-RPC)
+├── src/
+│   ├── services/       # gRPC service implementations
+│   ├── storage/        # JSON file storage
+│   └── data/           # markers.json (persisted data)
+└── scripts/            # Seed scripts
 ```
 
 ## Configuration
